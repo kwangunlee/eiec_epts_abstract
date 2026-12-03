@@ -112,7 +112,13 @@ with st.sidebar:
     )
     if api_key_custom:
         api_key_path = Path(api_key_custom)
-    model = st.selectbox("모델", ["gpt-4.1", "gpt-4o", "gpt-4o-mini", "gpt-5.6-sol"], index=0)
+    added_models = ["gpt-6-luna", "gpt-6.1-terra", "gpt-6.2-sol"]
+    model = st.selectbox(
+        "모델",
+        ["gpt-4.1", "gpt-4o", "gpt-4o-mini", "gpt-5.6-sol", *added_models],
+        index=0,
+        format_func=lambda model_id: f"{model_id} (추가)" if model_id in added_models else model_id,
+    )
 
 
     # EPIC 정부 보도자료 초록 모드에서만 프롬프트 선택/확인 가능
