@@ -77,16 +77,30 @@ def summary_to_txt_content(row: dict) -> str:
 
 st.set_page_config(page_title="EPIC 초록 작성", page_icon="📄", layout="wide")
 
-st.title("📄 EPIC/ETPS 초록 작성 도구")
-st.caption("PDF를 업로드하거나 폴더를 선택하면 정해진 규칙에 따라 초록을 생성합니다. 결과를 확인·수정한 뒤 txt로 받을 수 있습니다.")
+intro = st.empty()
+with intro.container():
+    st.title("📄 EPIC/EPTS 초록 작성 도구")
+    st.caption("PDF를 업로드하거나 폴더를 선택하면 정해진 규칙에 따라 초록을 생성합니다. 결과를 확인·수정한 뒤 txt로 받을 수 있습니다.")
 
 # 작업 유형 선택 (꼭지 선택)
 task_mode = st.radio(
     "작업 유형",
-    ["EPIC 정부 보도자료 초록", "ETPS 대책자료 초록"],
+    ["EPIC 정부 보도자료 초록", "ETPS 대책자료 초록", "EPTS 편집실"],
+    index=2 if st.query_params.get("tool") == "studio" else 0,
+    format_func=lambda name: name.replace("ETPS", "EPTS"),
     horizontal=True,
     key="task_mode_radio",
 )
+
+if task_mode == "EPTS 편집실":
+    intro.empty()
+    if st.query_params.get("tool") != "studio":
+        st.query_params["tool"] = "studio"
+    from epts_lab import render_studio
+    render_studio()
+    st.stop()
+if "tool" in st.query_params:
+    del st.query_params["tool"]
 
 # 작업 유형이나 입력이 변경되면 이전 결과 초기화
 current_task_key = f"task_mode_{task_mode}"
@@ -116,7 +130,8 @@ with st.sidebar:
     model = st.selectbox(
         "모델",
         ["gpt-4.1", "gpt-4o", "gpt-4o-mini", "gpt-5.6-sol", *added_models],
-        index=0,
+        index=6 if task_mode == "ETPS 대책자료 초록" else 0,
+        key="epts_model" if task_mode == "ETPS 대책자료 초록" else "epic_model",
         format_func=lambda model_id: f"{model_id} (추가)" if model_id in added_models else model_id,
     )
 

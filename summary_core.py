@@ -560,7 +560,7 @@ def generate_policy_abstract_from_pdf_bytes(
     pdf_bytes: bytes,
     pdf_filename: str,
     title: str,
-    model: str = "gpt-4.1",
+    model: str = "gpt-6.2-sol",
 ) -> str:
     """
     EPTS 대책자료용: PDF 원본 파일을 OpenAI 파일로 업로드 후 SYSTEM_RULES_EPTS에 따라 초록 생성.
@@ -612,7 +612,7 @@ def process_one_pdf_epts(
     client: OpenAI,
     pdf_name: str,
     pdf_content: bytes,
-    model: str = "gpt-4.1",
+    model: str = "gpt-6.2-sol",
 ):
     """
     EPTS 대책자료용 PDF 하나 처리:
