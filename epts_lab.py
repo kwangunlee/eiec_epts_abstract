@@ -43,11 +43,9 @@ def attempt(action):
 
 def render_studio():
     st.markdown("""<style>
-    .stApp {background-color:#f5f7f8;color:#182d36}
-    [data-testid="stSidebar"] {background-color:#eaf0f1}
     [data-testid="stMainBlockContainer"] {max-width:1440px;padding-top:2.5rem}
-    [data-testid="stVerticalBlockBorderWrapper"] {background:white;border-radius:12px}
-    h1,h2,h3 {color:#143c43;letter-spacing:-.035em}
+    [data-testid="stVerticalBlockBorderWrapper"] {border-radius:12px}
+    h1,h2,h3 {letter-spacing:-.035em}
     </style>""", unsafe_allow_html=True)
 
     with st.sidebar:
