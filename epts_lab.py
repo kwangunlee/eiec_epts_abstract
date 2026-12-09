@@ -51,7 +51,9 @@ def render_studio():
     with st.sidebar:
         st.header("편집실 설정")
         writing_model = st.selectbox("작성·재작성 모델", [STUDIO_MODEL, "gpt-4.1"], key="studio_writing_model")
-        modes = ["실자료 검증본", "작성 예시", "내 PDF"] if saved_review.is_file() else ["작성 예시", "내 PDF"]
+        modes = ["내 PDF", "작성 예시"]
+        if saved_review.is_file():
+            modes.append("실자료 검증본")
         mode = st.radio("입력 방식", modes)
         demo = mode == "작성 예시"
         saved = mode == "실자료 검증본"
@@ -69,17 +71,20 @@ def render_studio():
                 doc_id = ("review-v3", "example")
                 key = configured_key() or st.text_input("재작성용 OpenAI API 키", type="password", key="session_api_key")
         else:
-            uploaded = st.file_uploader("정책문서", type=["pdf"])
             focus = st.text_input("대상 안건 (선택)", placeholder="여러 안건 중 하나만 분석할 때 입력")
             key = configured_key()
             if not key:
                 key = st.text_input("OpenAI API 키", type="password", key="session_api_key")
             st.caption("추출과 재검증에서 PDF를 각각 한 번 OpenAI에 전송합니다. 초록 작성에는 선택한 검증 근거를 사용합니다.")
-            pdf = uploaded.getvalue() if uploaded else b""
-            doc_id = ("review-v3", hashlib.sha256(pdf).hexdigest(), focus.strip(), uploaded.name if uploaded else "")
 
     st.title("EPTS 편집실")
     st.write("정책문서의 구조와 근거를 확인하고, 게시용 정책배경과 주요내용을 작성합니다.")
+
+    if mode == "내 PDF":
+        st.subheader("📎 원문 PDF 업로드")
+        uploaded = st.file_uploader("분석할 정책문서 PDF를 선택하세요.", type=["pdf"], key="studio_pdf")
+        pdf = uploaded.getvalue() if uploaded else b""
+        doc_id = ("review-v3", hashlib.sha256(pdf).hexdigest(), focus.strip(), uploaded.name if uploaded else "")
 
     if st.session_state.get("doc_id") != doc_id:
         for name in list(st.session_state):
@@ -98,7 +103,7 @@ def render_studio():
 
     if mode == "내 PDF":
         if not uploaded:
-            st.info("왼쪽에서 분석할 정책문서 PDF를 선택하세요.")
+            st.info("원문 PDF를 업로드하세요.")
             st.stop()
         if len(pdf) > 49_000_000:
             st.error("49 MB 이하의 PDF를 선택해 주세요.")
